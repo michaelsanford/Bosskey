@@ -22,9 +22,9 @@ jobs:
         rid: [win-x64, win-arm64, linux-x64, linux-arm64, osx-x64, osx-arm64]
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.x'
 
@@ -53,12 +53,12 @@ jobs:
           fi
 
       - name: Attest build provenance
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@v4
         with:
           subject-path: publish/${{ env.FILE_NAME }}
 
       - name: Install cosign
-        uses: sigstore/cosign-installer@v3.5.0
+        uses: sigstore/cosign-installer@v4.1.4
 
       - name: Sign artifact with cosign (keyless)
         run: |
@@ -67,7 +67,7 @@ jobs:
             --bundle publish/${{ env.FILE_NAME }}.bundle
 
       - name: Upload artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: binary-${{ matrix.rid }}
           path: |
@@ -84,14 +84,14 @@ jobs:
       contents: write     # Required to write release and upload assets
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.x'
 
       - name: Download build artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           path: assets/
           merge-multiple: true
@@ -102,7 +102,7 @@ jobs:
           dotnet-CycloneDX Bosskey.csproj -o sbom/ -fn bosskey-${{ github.ref_name }}-sbom.cdx.json -F Json
 
       - name: Install cosign
-        uses: sigstore/cosign-installer@v3.5.0
+        uses: sigstore/cosign-installer@v4.1.4
 
       - name: Sign SBOM with cosign (keyless)
         run: |
@@ -111,7 +111,7 @@ jobs:
             --bundle sbom/bosskey-${{ github.ref_name }}-sbom.cdx.json.bundle
 
       - name: Attest SBOM build provenance
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@v4
         with:
           subject-path: sbom/bosskey-${{ github.ref_name }}-sbom.cdx.json
 
